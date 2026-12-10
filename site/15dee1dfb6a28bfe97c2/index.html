@@ -595,7 +595,6 @@ html, body, button, .feuille, .boite, .rabat { touch-action: manipulation; }
 .dialogue .tete.emo-rire .anim { animation: rit .18s .5s ease-in-out 6 alternate; }
 .dialogue .tete.emo-fronce .anim { animation: fronce .5s .45s ease-in-out both; }
 .dialogue .tete.emo-surpris .anim { animation: sursaut .35s .45s cubic-bezier(.3, 1.8, .6, 1) both; }
-.dialogue .tete.emo-question .main { animation: main-monte .45s .45s ease-out both; }
 .bulle-emo { position: absolute; top: -10px; right: -12px; background: #fff; color: #1b1700; font: 800 12px/1 var(--f-titre); padding: 4px 6px; border-radius: 10px; box-shadow: 0 2px 6px #0008; opacity: 0; animation: emo-on .25s .55s ease-out forwards; white-space: nowrap; }
 .dialogue.droite .bulle-emo { transform: scaleX(-1); }
 .dialogue .tete.emo-question .bulle-emo, .dialogue .tete.emo-surpris .bulle-emo { font-size: 16px; padding: 3px 8px; color: #e5243b; }
@@ -604,7 +603,7 @@ html, body, button, .feuille, .boite, .rabat { touch-action: manipulation; }
 @keyframes fronce { 30% { transform: translateX(-2px); } 60% { transform: translateX(2px); } }
 @keyframes sursaut { 0% { transform: none; } 50% { transform: translateY(-8px) scale(1.06); } }
 @keyframes main-monte { from { transform: translateY(80px); } }
-@media (prefers-reduced-motion: reduce) { .dialogue .tete .anim, .dialogue .tete .main { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dialogue .tete .anim { animation: none !important; } }
 
 /* Changement d'écran : léger signal visuel */
 #app.transition { animation: transition .28s ease-out; }
@@ -618,6 +617,14 @@ html, body, button, .feuille, .boite, .rabat { touch-action: manipulation; }
 .classement li b { color: var(--jaune); }
 .classement li em { font-style: normal; color: var(--doux, #a2abb8); }
 .classement li.moi { background: #f4d21f22; border-radius: 8px; font-weight: 700; }
+/* Émotions de Franck pendant le Townhall */
+.franck-micro .vf { position: relative; display: block; width: 104px; height: 104px; }
+.franck-micro .emo-f { position: absolute; inset: 3px; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.franck-micro .emo-f .emo { width: 100%; height: 100%; opacity: 0; animation: emo-on .25s .2s ease-out forwards; }
+.franck-micro.emo-rire .vf { animation: rit .18s .25s ease-in-out 6 alternate; }
+.franck-micro.emo-fronce .vf { animation: fronce .5s .2s ease-in-out both; }
+.franck-micro.emo-surpris .vf { animation: sursaut .35s .2s cubic-bezier(.3, 1.8, .6, 1) both; }
+@media (prefers-reduced-motion: reduce) { .franck-micro .vf { animation: none !important; } }
 
 </style>
 </head>
@@ -665,26 +672,26 @@ window.CONTENU = {
     // Une étape sans diapositive ne change que ce que dit Franck. Les diapos reprennent le gabarit des Townhalls
     // (bandeau jaune, pied de page avec logo) : photos img/townhall-collage.jpg et img/sartorius-logo.jpg.
     etapes: [
-      { franck: "Bonjour à toutes et à tous ! On commence par le bilan du trimestre. En toute transparence : il est… ambitieux." },
+      { franck: "Bonjour à toutes et à tous ! On commence par le bilan du trimestre. En toute transparence : il est… ambitieux.", emo: "clin" },
       { couverture: { titre: "Townhall Sartorius Xpress Biologics", sousTitre: "Q4 2026 update", date: "Décembre 2026" }, franck: "Voilà. Diapositive suivante, s'il vous plaît." },
-      { bandeau: "Finances : tout va (trop) bien", annonce: "Capex Freeze levé", sous: "Et pas qu'un peu.", franck: "Pour être tout à fait transparent : le Capex Freeze est levé. Applaudissez, ça ne coûte rien." },
-      { bandeau: "Investissements : on ne compte plus", annonce: "1 000 000 000 € d'investissement", sous: "Oui, neuf zéros.", franck: "Un milliard. Avec un « m ». J'ai recompté trois fois." },
-      { bandeau: "Infrastructures : voir toujours plus grand", annonce: "Nouveau bâtiment… avec parc d'attractions", franck: "Oui, un parc d'attractions. Le grand huit passera au-dessus de la salle blanche." },
-      { bandeau: "Bien-être au travail : niveau trois étoiles", annonce: "Cafétéria étoilée au guide Michelin", franck: "Plus jamais de barquettes de poulet curry oubliées au fond du frigo." },
-      { bandeau: "Mobilité : objectif zéro bouchon", annonce: "Navette en hélicoptère pour éviter les bouchons", franck: "Fini l'E411 à l'heure de pointe. Le parking devient un héliport." },
-      { bandeau: "R&D : repousser les frontières (et l'atmosphère)", annonce: "Premier labo sur la Lune en 2028", franck: "La R&D a déjà posé ses congés pour le décollage." },
-      { bandeau: "Organisation : la révolution du vendredi", annonce: "Zéro réunion le vendredi", franck: "Bon… Celle-là, même moi, je n'y crois pas." },
-      { franck: "Et maintenant, place à vos questions ! Comme d'habitude, c'est anonyme… alors soyez sages." },
+      { bandeau: "Finances : tout va (trop) bien", annonce: "Capex Freeze levé", sous: "Et pas qu'un peu.", franck: "Pour être tout à fait transparent : le Capex Freeze est levé. Applaudissez, ça ne coûte rien.", emo: "rire" },
+      { bandeau: "Investissements : on ne compte plus", annonce: "1 000 000 000 € d'investissement", sous: "Oui, neuf zéros.", franck: "Un milliard. Avec un « m ». J'ai recompté trois fois.", emo: "surpris" },
+      { bandeau: "Infrastructures : voir toujours plus grand", annonce: "Nouveau bâtiment… avec parc d'attractions", franck: "Oui, un parc d'attractions. Le grand huit passera au-dessus de la salle blanche.", emo: "clin" },
+      { bandeau: "Bien-être au travail : niveau trois étoiles", annonce: "Cafétéria étoilée au guide Michelin", franck: "Plus jamais de barquettes de poulet curry oubliées au fond du frigo.", emo: "rire" },
+      { bandeau: "Mobilité : objectif zéro bouchon", annonce: "Navette en hélicoptère pour éviter les bouchons", franck: "Fini l'E411 à l'heure de pointe. Le parking devient un héliport.", emo: "rire" },
+      { bandeau: "R&D : repousser les frontières (et l'atmosphère)", annonce: "Premier labo sur la Lune en 2028", franck: "La R&D a déjà posé ses congés pour le décollage.", emo: "clin" },
+      { bandeau: "Organisation : la révolution du vendredi", annonce: "Zéro réunion le vendredi", franck: "Bon… Celle-là, même moi, je n'y crois pas.", emo: "yeux" },
+      { franck: "Et maintenant, place à vos questions ! Comme d'habitude, c'est anonyme… alors soyez sages.", emo: "clin" },
       { bandeau: "Menti Q&A", section: "Menti Q&A", sousTitre: "Vos questions, en direct et en anonyme", franck: "Voyons ce que vous avez sur le cœur." },
       { question: { heure: "16:38", texte: "Qui est le « serial crotteur » qui sévit dans les toilettes du -1 ?" }, franck: "Ah. Le grand mystère du -1. Question suivante." },
-      { question: { heure: "16:41", texte: "Est-ce qu'on peut prévoir le prochain team-building aux Bahamas ?" }, franck: "Ha ! Les Bahamas. On en reparle au prochain budget." },
-      { question: { heure: "16:42", texte: "Y a-t-il un vrai pilote dans l'avion XB pour coordonner l'ensemble des activités opérationnelles ? Définir les priorités et les coordonner entre tous les services ?", choc: true }, franck: "…" },
+      { question: { heure: "16:41", texte: "Est-ce qu'on peut prévoir le prochain team-building aux Bahamas ?" }, franck: "Ha ! Les Bahamas. On en reparle au prochain budget.", emo: "rire" },
+      { question: { heure: "16:42", texte: "Y a-t-il un vrai pilote dans l'avion XB pour coordonner l'ensemble des activités opérationnelles ? Définir les priorités et les coordonner entre tous les services ?", choc: true }, franck: "…", emo: "surpris" },
     ],
     dialogues: [
       { qui: "franck", texte: "Euh… bon. On va… On va prendre une petite pause, je crois." },
       { qui: "christian", texte: "Comment vais-je dire… Je suis responsable des opérations, donc je le prends très personnellement." },
       { qui: "christian", texte: "On avance chaque jour avec les quatre managers, en one-to-one chaque mois, en réunion inter-départements toutes les deux semaines. Tout est mis en œuvre pour que l'avion Xpress garde le cap. Et si quelqu'un veut en parler, ma porte est ouverte." },
-      { qui: "franck", texte: "Pour être tout à fait honnête, je ne l'avais pas vue venir, celle-là. Christian ne mérite pas ça. Toi, là, avec ton téléphone : trouve-moi qui a écrit ce message." },
+      { qui: "franck", texte: "Pour être tout à fait honnête, je ne l'avais pas vue venir, celle-là. Christian ne mérite pas ça. Toi, là, avec ton téléphone : trouve-moi qui a écrit ce message.", emo: "fronce" },
       { qui: "franck", texte: "Passe dans les bureaux, parle aux collègues. Tout le monde était dans la salle à 16h42… donc tout le monde est suspect." },
     ],
     // Après le Townhall, quelques échanges à la cafétéria, avant d'afficher les bureaux.
@@ -1141,8 +1148,9 @@ window.CONTENU = {
   function fermer() { couche.hidden = true; couche.innerHTML = ""; }
 
   // ---------- Émotions des visages (dessinées par-dessus l'avatar, même repère 400 × 400) ----------
-  const PEAU_DE = { christian: "#ecc2a2", franck: "#f4c8b0", julien: "#f4c8b0", philippe: "#f4c8b0", marc: "#f4c8b0" };
-  const peau = (qui) => PEAU_DE[qui] || "#f7d5c0";
+  // Traits des avatars (repris de tools/avatars.py) : peau, couleur et épaisseur des sourcils, yeux rieurs.
+  const TRAITS = {"christian":{"p":"#ecc2a2","s":"#2a2320","e":6.5},"franck":{"p":"#f4c8b0","s":"#3a2a1e","e":5.5},"julien":{"p":"#f4c8b0","s":"#b8682e","e":5},"christophe":{"p":"#f7d5c0","s":"#7c6c5e","e":5},"florence":{"p":"#f7d5c0","s":"#a77c48","e":4},"vjosa":{"p":"#f7d5c0","s":"#8a6a48","e":4.5},"mathieu":{"p":"#f7d5c0","s":"#5a3a24","e":5},"adeline":{"p":"#f7d5c0","s":"#a87a22","e":4},"philippe":{"p":"#f4c8b0","s":"#8a8580","e":4.5},"marc":{"p":"#f4c8b0","s":"#8a6a48","e":4.5}};
+  const traits = (qui) => TRAITS[qui] || { p: "#f7d5c0", s: "#3a2a1e", e: 5 };
   const BULLES_EMO = { rire: "Ha ha !", question: "?", surpris: "!" };
   // Émotion d'une réplique : champ « emo » dans contenu.js, sinon devinée d'après le texte.
   function emotion(l) {
@@ -1157,19 +1165,21 @@ window.CONTENU = {
     return "";
   }
   function emotionSVG(qui, emo) {
-    const p = peau(qui), trait = 'stroke="#2a2a2a" stroke-linecap="round" fill="none"';
+    const t = traits(qui), p = t.p, trait = 'stroke="#2a2a2a" stroke-linecap="round" fill="none"';
     const caches = (xs) => xs.map((x) => `<ellipse cx="${x}" cy="170" rx="12" ry="11" fill="${p}"/>`).join("");
+    // Les sourcils d'origine sont recouverts de peau avant d'être redessinés, pour ne jamais en voir deux paires.
+    const SG = "M152 150 Q170 138 188 146", SD = "M212 146 Q230 138 248 150";
+    const efface = (ds) => ds.map((d) => `<path d="${d}" fill="none" stroke="${p}" stroke-width="${t.e + 5}" stroke-linecap="round"/>`).join("");
+    const sourcils = (ds) => ds.map((d) => `<path d="${d}" fill="none" stroke="${t.s}" stroke-width="${t.e}" stroke-linecap="round"/>`).join("");
     const d = {
-      fronce: `<path d="M146 138 L190 156" stroke="#2a2018" stroke-width="9" stroke-linecap="round"/><path d="M254 138 L210 156" stroke="#2a2018" stroke-width="9" stroke-linecap="round"/><path d="M196 150 v10 M204 150 v10" stroke="#00000040" stroke-width="2.5" stroke-linecap="round"/>`,
+      fronce: efface([SG, SD]) + sourcils(["M152 141 Q172 144 190 155", "M248 141 Q228 144 210 155"]) + `<path d="M197 151 v8 M203 151 v8" stroke="#00000035" stroke-width="2.5" stroke-linecap="round"/>`,
       rire: `${caches([170, 230])}<path d="M160 175 Q170 162 180 175 M220 175 Q230 162 240 175" ${trait} stroke-width="4.5"/><path d="M170 220 Q200 266 230 220 Q200 230 170 220 Z" fill="#7a2e2e"/><path d="M186 246 Q200 256 214 246 Q200 240 186 246 Z" fill="#d9666a"/>`,
       yeux: `${caches([170, 230])}<path d="M160 170 Q170 178 180 170 M220 170 Q230 178 240 170" ${trait} stroke-width="4"/>`,
       clin: `${caches([230])}<path d="M220 172 Q230 164 240 172" ${trait} stroke-width="4.5"/>`,
-      surpris: `<path d="M150 132 Q170 118 190 130 M210 130 Q230 118 250 132" stroke="#2a2018" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="200" cy="234" rx="9" ry="12" fill="#5a1f1f"/>`,
-      question: `<path d="M210 134 Q230 118 250 136" stroke="#2a2018" stroke-width="6" stroke-linecap="round" fill="none"/>
-        <g class="main"><path d="M188 330 Q182 286 196 262 Q204 250 216 254 L222 262 Q232 254 240 266 Q248 282 240 330 Z" fill="${p}" stroke="#00000030" stroke-width="2"/>
-        <path d="M204 262 Q200 244 208 236 Q216 232 218 244 L216 262" fill="${p}" stroke="#00000030" stroke-width="2"/></g>`,
+      surpris: efface([SG, SD]) + sourcils(["M152 138 Q170 124 188 133", "M212 133 Q230 124 248 138"]) + `<ellipse cx="200" cy="234" rx="9" ry="12" fill="#5a1f1f"/>`,
+      question: efface([SD]) + sourcils(["M212 136 Q230 121 248 134"]),
     }[emo];
-    return d ? `<svg class="emo" viewBox="0 0 400 400" aria-hidden="true"><defs><clipPath id="rond-emo"><circle cx="200" cy="200" r="200"/></clipPath></defs><g clip-path="url(#rond-emo)">${d}</g></svg>` : "";
+    return d ? `<svg class="emo" viewBox="0 0 400 400" aria-hidden="true">${d}</svg>` : "";
   }
 
   function dialogue(lignes, fin) {
@@ -1283,7 +1293,7 @@ window.CONTENU = {
         <div id="diapo" class="diapo"><p class="annonce-ecran">Xpress Biologics<br><small>Townhall</small></p></div>
       </div>
       <div class="orateur">
-        <div class="franck-micro"><img src="${av("franck")}" alt="Franck">${MICRO}</div>
+        <div class="franck-micro" id="franck-micro"><span class="vf"><img src="${av("franck")}" alt="Franck"><span class="emo-f" id="emo-franck"></span></span>${MICRO}</div>
         <div class="bulle-micro"><span class="nom">Franck</span><p id="parole">${esc(I.accueil)}</p></div>
       </div>
       <button class="btn" id="avancer">Lancer la présentation</button>
@@ -1292,7 +1302,13 @@ window.CONTENU = {
     const diapo = document.getElementById("diapo");
     const titre = document.getElementById("titre-proj");
     const proj = document.getElementById("proj");
-    const parole = (t) => { const el = document.getElementById("parole"); el.textContent = t; el.classList.remove("parle"); void el.offsetWidth; el.classList.add("parle"); };
+    const parole = (t, emo) => {
+      const el = document.getElementById("parole"); el.textContent = t; el.classList.remove("parle"); void el.offsetWidth; el.classList.add("parle");
+      // Franck réagit à ce qu'il dit (champ « emo » de l'étape, sinon deviné d'après le texte).
+      const e = emo !== undefined ? emo : emotion({ texte: t }), m = document.getElementById("franck-micro");
+      m.className = "franck-micro"; void m.offsetWidth; if (e) m.classList.add("emo-" + e);
+      document.getElementById("emo-franck").innerHTML = e ? emotionSVG("franck", e) : "";
+    };
     bouton.onclick = () => {
       const x = I.etapes[etape];
       if (!x) {
@@ -1323,7 +1339,7 @@ window.CONTENU = {
         document.getElementById("nbq").textContent = nbq + (nbq > 1 ? " questions" : " question");
         proj.scrollTop = proj.scrollHeight; // la dernière question reste visible
       }
-      parole(x.franck || "");
+      parole(x.franck || "", x.emo);
       etape++;
       const suite = I.etapes[etape];
       bouton.textContent = !suite ? "…" : suite.question ? "Question suivante" : "Suite";
