@@ -610,6 +610,14 @@ html, body, button, .feuille, .boite, .rabat { touch-action: manipulation; }
 #app.transition { animation: transition .28s ease-out; }
 @keyframes transition { 0% { opacity: .55; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #app.transition { animation: none; } }
+/* Classement partagé en fin de partie */
+.fin .score #envoyer { max-width: 260px; }
+.fin .score #envoyer:disabled { opacity: .75; }
+.classement { list-style: none; margin: 6px 0 0; padding: 0; width: 100%; max-width: 320px; text-align: left; font-variant-numeric: tabular-nums; }
+.classement li { display: grid; grid-template-columns: 2em 1fr auto; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--trait); }
+.classement li b { color: var(--jaune); }
+.classement li em { font-style: normal; color: var(--doux, #a2abb8); }
+.classement li.moi { background: #f4d21f22; border-radius: 8px; font-weight: 700; }
 
 </style>
 </head>
@@ -642,6 +650,13 @@ window.CONTENU = {
   // Écran titre : style « plateau » choisi par Jonas, et le ruban au-dessus du titre.
   titreStyle: "plateau",
   titreRuban: "Un jeu proposé par XB-FUN",
+  // Classement partagé (Google Forms + Google Sheets). Laisser vide = seulement le code à montrer.
+  // formulaire : le lien « pré-rempli » du formulaire (une seule question, réponse courte).
+  // feuille : le lien de la feuille de réponses publiée sur le web au format CSV.
+  classementEnLigne: {
+    formulaire: "https://docs.google.com/forms/d/e/1FAIpQLSfo0r3QUa8FwMpylPzgC2X7KbvAUV6xY38DFFSxLl0nu8a7-g/viewform?usp=pp_url&entry.1088624891=Test",
+    feuille: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRHqHGVbkygkIVCoMqA37R--WGaxrU11J95Kfb1_FXs0YIm4Oe3_HZOKvcbfr0jJE436AAsJ_IuYbKR/pub?gid=1576111063&single=true&output=csv",
+  },
 
   intro: {
     // Ce que Franck dit au micro avant de lancer la présentation
@@ -1086,7 +1101,7 @@ window.CONTENU = {
   const etatInitial = () => ({
     ecran: "titre", lieu: "julien", vus: {}, carnet: [], innocentes: {}, indices: 0,
     fondateursOuvert: false, brouillons: {}, scenesVues: {}, accusationOuverte: false, fini: false, essais: 0,
-    debut: Date.now(), finAt: null, prenom: "",
+    debut: Date.now(), finAt: null, prenom: "", envoye: "",
   });
   let E = etatInitial();
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) { /* sans sauvegarde */ } }
@@ -2043,8 +2058,55 @@ window.CONTENU = {
     return `XB-${corps}-${empreinte(prenom.trim().toLowerCase() + "|" + corps + "|pilote")}`;
   }
 
+  // ---------- Classement partagé (Google Forms en écriture, feuille publiée en CSV en lecture) ----------
+  const CL = C.classementEnLigne || {};
+  function formulaire() {
+    const m = String(CL.formulaire || "").match(/^(https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/[^/]+)\/viewform\?.*?(entry\.\d+)=/);
+    return m ? { envoi: m[1] + "/formResponse", champ: m[2] } : null;
+  }
+  const classementActif = () => !!formulaire();
+  function lireLigne(l) {
+    const m = String(l).trim().match(/^(.+?)\s+XB-([0-9A-Z]+)-(\d+)-(\d+)-([0-9A-Z]{3})$/i);
+    if (!m) return null;
+    const prenom = m[1].trim(), corps = `${m[2]}-${m[3]}-${m[4]}`.toUpperCase();
+    if (empreinte(prenom.toLowerCase() + "|" + corps + "|pilote") !== m[5].toUpperCase()) return null;
+    const temps = parseInt(m[2], 36), indices = +m[3], erreurs = +m[4];
+    return { prenom, temps, indices, erreurs, score: temps + indices * PENALITE_INDICE + erreurs * PENALITE_ERREUR };
+  }
+  function lignesCSV(txt) { // dernière colonne de chaque ligne, guillemets CSV gérés
+    return txt.split(/\r?\n/).slice(1).map((l) => {
+      const cells = []; let c = "", q = false;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (q) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+        else if (ch === '"') q = true; else if (ch === ",") { cells.push(c); c = ""; } else c += ch;
+      }
+      cells.push(c); return cells[cells.length - 1];
+    });
+  }
+  function meilleurs(lignes) { // meilleur score par prénom, du plus rapide au plus lent
+    const par = {};
+    lignes.map(lireLigne).filter(Boolean).forEach((r) => { const k = r.prenom.toLowerCase(); if (!par[k] || r.score < par[k].score) par[k] = r; });
+    return Object.values(par).sort((a, b) => a.score - b.score);
+  }
+  async function envoyerScore(ligne) {
+    const f = formulaire();
+    const corps = new URLSearchParams(); corps.set(f.champ, ligne);
+    await fetch(f.envoi, { method: "POST", mode: "no-cors", body: corps }); // réponse opaque : pas de retour lisible
+  }
+  async function chargerClassement() {
+    if (!CL.feuille) return null;
+    const r = await fetch(CL.feuille + (CL.feuille.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    return lignesCSV(await r.text());
+  }
+  function tableClassement(liste, moi) {
+    return `<ol class="classement">${liste.map((r, i) => `<li class="${moi && r.prenom.toLowerCase() === moi.toLowerCase() ? "moi" : ""}"><b>${i + 1}</b><span>${esc(r.prenom)}</span><em>${mmss(r.score)}</em></li>`).join("")}</ol>`;
+  }
+
   function ecranFin() {
     const R = resultat();
+    const enLigne = classementActif();
     app.innerHTML = `<main class="page fin">
       <span class="etiquette-section">Affaire résolue</span>
       <div class="duo"><img src="${av("philippe")}" alt="Philippe"><img src="${av("marc")}" alt="Marc"></div>
@@ -2059,9 +2121,10 @@ window.CONTENU = {
           <div><b>${R.erreurs}</b><span>erreur${R.erreurs > 1 ? "s" : ""} (+2 min)</span></div>
         </div>
         <label class="etiquette-section" for="prenom">Ton prénom, pour le classement</label>
-        <input class="champ" id="prenom" autocomplete="given-name" value="${esc(E.prenom || "")}" placeholder="Prénom">
+        <input class="champ" id="prenom" autocomplete="given-name" maxlength="24" value="${esc(E.prenom || "")}" placeholder="Prénom">
+        ${enLigne ? `<button class="btn" id="envoyer">Entrer au classement</button><p class="chapeau petit-texte" id="etat-envoi"></p><div id="classement"></div>` : ""}
         <p class="code-classement" id="code" hidden></p>
-        <p class="chapeau petit-texte">Montre ce code (ou une capture d'écran) à Jonas pour entrer au classement.</p>
+        <p class="chapeau petit-texte" id="aide-code">${enLigne ? "Si l'envoi ne passe pas (pas de réseau), montre ce code à Jonas." : "Montre ce code (ou une capture d'écran) à Jonas pour entrer au classement."}</p>
       </section>
       <img src="${av("christian")}" alt="Christian" style="width:84px;height:84px;border-radius:50%">
       <p class="chapeau">Merci Christian, pour toutes ces années aux commandes.</p>
@@ -2069,12 +2132,45 @@ window.CONTENU = {
     </main>`;
     paillettes();
     const champ = document.getElementById("prenom"), code = document.getElementById("code");
+    const bouton = document.getElementById("envoyer"), etat = document.getElementById("etat-envoi");
+    const ligne = () => `${E.prenom} ${codeClassement(E.prenom, R)}`;
     const maj = () => {
-      E.prenom = champ.value.trim(); sauver();
-      code.hidden = !E.prenom;
+      E.prenom = champ.value.trim().replace(/\s+/g, " "); sauver();
+      const dejaEnvoye = !!bouton && E.envoye && E.envoye === ligne();
+      code.hidden = !E.prenom || dejaEnvoye;
       code.innerHTML = E.prenom ? `<span>${esc(E.prenom)}</span><b>${codeClassement(E.prenom, R)}</b>` : "";
+      if (bouton) {
+        bouton.disabled = !E.prenom || dejaEnvoye;
+        bouton.textContent = dejaEnvoye ? "C'est enregistré ✓" : "Entrer au classement";
+      }
+    };
+    const afficherClassement = async () => {
+      const zone = document.getElementById("classement");
+      if (!zone || !CL.feuille) return;
+      try {
+        const lignes = await chargerClassement();
+        if (E.envoye) lignes.push(E.envoye); // le joueur se voit tout de suite, même avant la mise à jour de la feuille
+        const liste = meilleurs(lignes);
+        if (liste.length) zone.innerHTML = `<span class="etiquette-section">Classement</span>${tableClassement(liste, E.prenom)}`;
+      } catch (e) { zone.innerHTML = ""; }
     };
     champ.oninput = maj; maj();
+    if (bouton) bouton.onclick = async () => {
+      if (!E.prenom) return champ.focus();
+      bouton.disabled = true; etat.textContent = "Envoi…";
+      try {
+        await envoyerScore(ligne());
+        E.envoye = ligne(); sauver(); maj();
+        etat.textContent = "Ton score est enregistré. Le classement se met à jour en quelques minutes.";
+        document.getElementById("aide-code").hidden = true;
+        afficherClassement();
+      } catch (e) {
+        bouton.disabled = false;
+        etat.textContent = "Pas de réseau ? Réessaie dans un instant, ou montre ton code à Jonas.";
+      }
+    };
+    if (E.envoye) { const a = document.getElementById("aide-code"); if (a) a.hidden = true; }
+    afficherClassement();
     document.getElementById("rejouer").onclick = () => { E = etatInitial(); sauver(); afficher("titre"); };
   }
 
