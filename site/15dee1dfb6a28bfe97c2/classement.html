@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement · Y a-t-il un pilote ?</title>
+<style>
+  :root { color-scheme: dark; --jaune: #f4d21f; --doux: #a2abb8; --trait: #333b48; }
+  body { margin: 0; background: #0f1217; color: #eef0f3; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 28px; } p { margin: 0; color: var(--doux); }
+  textarea { width: 100%; box-sizing: border-box; min-height: 160px; background: #1a1e26; color: inherit; border: 1px solid var(--trait); border-radius: 10px; padding: 12px; font: 15px/1.5 ui-monospace, Menlo, monospace; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--trait); }
+  th { color: var(--doux); font-weight: 600; font-size: 13px; }
+  td.rang { font-weight: 800; color: var(--jaune); width: 2em; }
+  tr.podium td { font-weight: 700; }
+  .faux { color: #ef5b5b; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Classement</h1>
+  <p>Colle un joueur par ligne : son prénom puis son code, par exemple <code>Julie XB-1K4-2-0-7QZ</code>. Le classement se met à jour tout seul et reste enregistré dans ce navigateur.</p>
+  <textarea id="saisie" spellcheck="false" placeholder="Julie XB-1K4-2-0-7QZ"></textarea>
+  <table><thead><tr><th>#</th><th>Prénom</th><th>Score</th><th>Temps</th><th>Indices</th><th>Erreurs</th></tr></thead><tbody id="tab"></tbody></table>
+  <p id="rejets" class="faux"></p>
+</main>
+<script>
+  // Même calcul que dans le jeu (jeu.js) : score = temps + 1 min par indice + 2 min par erreur.
+  const empreinte = (txt) => { let h = 2166136261; for (const ch of txt) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).toUpperCase().slice(-3).padStart(3, "0"); };
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const saisie = document.getElementById("saisie");
+  function lire() {
+    const ok = [], rejets = [];
+    saisie.value.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => {
+      const m = l.match(/^(.+?)\s+XB-([0-9A-Z]+)-(\d+)-(\d+)-([0-9A-Z]{3})$/i);
+      if (!m) return rejets.push(l);
+      const prenom = m[1].trim(), corps = `${m[2]}-${m[3]}-${m[4]}`.toUpperCase();
+      if (empreinte(prenom.toLowerCase() + "|" + corps + "|pilote") !== m[5].toUpperCase()) return rejets.push(l + " (code invalide)");
+      const temps = parseInt(m[2], 36), indices = +m[3], erreurs = +m[4];
+      ok.push({ prenom, temps, indices, erreurs, score: temps + indices * 60 + erreurs * 120 });
+    });
+    ok.sort((a, b) => a.score - b.score);
+    document.getElementById("tab").innerHTML = ok.map((r, i) => `<tr class="${i < 3 ? "podium" : ""}"><td class="rang">${i + 1}</td><td>${esc(r.prenom)}</td><td>${mmss(r.score)}</td><td>${mmss(r.temps)}</td><td>${r.indices}</td><td>${r.erreurs}</td></tr>`).join("");
+    document.getElementById("rejets").textContent = rejets.length ? "Lignes ignorées : " + rejets.join(" · ") : "";
+    try { localStorage.setItem("cluedo-classement", saisie.value); } catch (e) { /* rien */ }
+  }
+  try { saisie.value = localStorage.getItem("cluedo-classement") || ""; } catch (e) { /* rien */ }
+  saisie.oninput = lire; lire();
+</script>
+</body>
+</html>
